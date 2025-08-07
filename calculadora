@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+        }
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            max-width: 350px; /* Limit width for better mobile view */
+            width: 90%; /* Responsive width */
+        }
+        .output {
+            grid-column: 1 / -1;
+            background-color: #2d3748; /* Darker background for display */
+            color: #ffffff;
+            padding: 20px;
+            text-align: right;
+            border-radius: 10px;
+            font-size: 2.5em; /* Larger font for readability */
+            overflow: hidden;
+            word-wrap: break-word; /* Ensure long numbers wrap */
+            min-height: 80px; /* Ensure consistent height */
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+        .button {
+            background-color: #e2e8f0; /* Light gray for number buttons */
+            color: #2d3748;
+            padding: 20px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .button:hover {
+            background-color: #cbd5e0; /* Darker on hover */
+        }
+        .operator {
+            background-color: #4299e1; /* Blue for operators */
+            color: #ffffff;
+        }
+        .operator:hover {
+            background-color: #3182ce; /* Darker blue on hover */
+        }
+        .equals {
+            background-color: #38a169; /* Green for equals */
+            color: #ffffff;
+            grid-column: span 2; /* Make equals button span two columns */
+        }
+        .equals:hover {
+            background-color: #2f855a; /* Darker green on hover */
+        }
+        .clear {
+            background-color: #e53e3e; /* Red for clear */
+            color: #ffffff;
+            grid-column: span 2; /* Make clear button span two columns */
+        }
+        .clear:hover {
+            background-color: #c53030; /* Darker red on hover */
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-grid">
+        <div class="output" id="display">0</div>
+        <button class="button clear" data-action="clear">C</button>
+        <button class="button operator" data-action="divide">/</button>
+        <button class="button operator" data-action="multiply">*</button>
+        <button class="button" data-number="7">7</button>
+        <button class="button" data-number="8">8</button>
+        <button class="button" data-number="9">9</button>
+        <button class="button operator" data-action="subtract">-</button>
+        <button class="button" data-number="4">4</button>
+        <button class="button" data-number="5">5</button>
+        <button class="button" data-number="6">6</button>
+        <button class="button operator" data-action="add">+</button>
+        <button class="button" data-number="1">1</button>
+        <button class="button" data-number="2">2</button>
+        <button class="button" data-number="3">3</button>
+        <button class="button" data-number="0">0</button>
+        <button class="button" data-action="decimal">.</button>
+        <button class="button equals" data-action="equals">=</button>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const buttons = document.querySelectorAll('.button');
+
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetDisplay = false;
+
+        // Função para atualizar o display da calculadora
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        // Função para limpar a calculadora
+        function clearCalculator() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            resetDisplay = false;
+            updateDisplay();
+        }
+
+        // Função para adicionar um número ao input atual
+        function appendNumber(number) {
+            if (resetDisplay) {
+                currentInput = number;
+                resetDisplay = false;
+            } else {
+                if (currentInput === '0' && number !== '.') {
+                    currentInput = number;
+                } else {
+                    currentInput += number;
+                }
+            }
+            updateDisplay();
+        }
+
+        // Função para adicionar um decimal
+        function appendDecimal() {
+            if (resetDisplay) {
+                currentInput = '0.';
+                resetDisplay = false;
+            } else if (!currentInput.includes('.')) {
+                currentInput += '.';
+            }
+            updateDisplay();
+        }
+
+        // Função para lidar com operações
+        function handleOperation(nextOperation) {
+            if (currentInput === '') return;
+
+            if (previousInput !== '' && operation !== null) {
+                calculate();
+            }
+
+            previousInput = currentInput;
+            operation = nextOperation;
+            resetDisplay = true;
+        }
+
+        // Função para realizar o cálculo
+        function calculate() {
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operation) {
+                case 'add':
+                    result = prev + current;
+                    break;
+                case 'subtract':
+                    result = prev - current;
+                    break;
+                case 'multiply':
+                    result = prev * current;
+                    break;
+                case 'divide':
+                    if (current === 0) {
+                        display.textContent = 'Erro'; // Exibe erro para divisão por zero
+                        currentInput = '0';
+                        previousInput = '';
+                        operation = null;
+                        resetDisplay = true;
+                        return;
+                    }
+                    result = prev / current;
+                    break;
+                default:
+                    return;
+            }
+            currentInput = result.toString();
+            operation = null;
+            previousInput = '';
+            resetDisplay = true;
+            updateDisplay();
+        }
+
+        // Adiciona event listeners para os botões
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (button.dataset.number) {
+                    appendNumber(button.dataset.number);
+                } else if (button.dataset.action === 'decimal') {
+                    appendDecimal();
+                } else if (button.dataset.action === 'clear') {
+                    clearCalculator();
+                } else if (button.dataset.action === 'equals') {
+                    calculate();
+                } else if (button.dataset.action) {
+                    handleOperation(button.dataset.action);
+                }
+            });
+        });
+
+        // Inicializa o display
+        updateDisplay();
+    </script>
+</body>
+</html>
